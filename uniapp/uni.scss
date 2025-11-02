@@ -1,0 +1,58 @@
+/**
+ * uni-app 内置样式变量
+ * 可以直接在页面中使用这些变量，无需导入
+ */
+
+/* 颜色变量 */
+$uni-color-primary: #1890ff;
+$uni-color-success: #52c41a;
+$uni-color-warning: #faad14;
+$uni-color-error: #ff4d4f;
+
+/* 文字基本颜色 */
+$uni-text-color: #262626;
+$uni-text-color-inverse: #fff;
+$uni-text-color-grey: #8c8c8c;
+$uni-text-color-placeholder: #bfbfbf;
+$uni-text-color-disable: #d9d9d9;
+
+/* 背景颜色 */
+$uni-bg-color: #ffffff;
+$uni-bg-color-grey: #fafafa;
+$uni-bg-color-hover: #f5f5f5;
+$uni-bg-color-mask: rgba(0, 0, 0, 0.4);
+
+/* 边框颜色 */
+$uni-border-color: #d9d9d9;
+
+/* 文字尺寸 */
+$uni-font-size-sm: 12px;
+$uni-font-size-base: 16px;
+$uni-font-size-lg: 18px;
+
+/* 图片尺寸 */
+$uni-img-size-sm: 20px;
+$uni-img-size-base: 26px;
+$uni-img-size-lg: 40px;
+
+/* Border Radius */
+$uni-border-radius-sm: 4px;
+$uni-border-radius-base: 8px;
+$uni-border-radius-lg: 12px;
+$uni-border-radius-circle: 50%;
+
+/* 水平间距 */
+$uni-spacing-row-sm: 8px;
+$uni-spacing-row-base: 16px;
+$uni-spacing-row-lg: 24px;
+
+/* 垂直间距 */
+$uni-spacing-col-sm: 8px;
+$uni-spacing-col-base: 16px;
+$uni-spacing-col-lg: 24px;
+
+/* 透明度 */
+$uni-opacity-disabled: 0.3;
+
+/* 导入项目样式变量 */
+@import "@/styles/variables.scss";

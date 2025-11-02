@@ -1,0 +1,8 @@
+node_modules/
+unpackage/
+.DS_Store
+*.log
+*.lock
+.env
+.env.local
+dist/
