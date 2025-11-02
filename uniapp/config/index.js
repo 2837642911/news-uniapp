@@ -7,7 +7,7 @@
 const config = {
   // 开发环境
   development: {
-    baseURL: "http://localhost:8080/api",
+    baseURL: "http://localhost:8090/api",
   },
   // 生产环境
   production: {
@@ -16,7 +16,11 @@ const config = {
 };
 
 // 获取当前环境
-const env = process.env.NODE_ENV || "development";
+// 检查是否存在 process.env（在微信小程序等环境中不存在）
+const env =
+  typeof process !== "undefined" && process.env && process.env.NODE_ENV
+    ? process.env.NODE_ENV
+    : "development";
 
 // 导出配置
 export default {

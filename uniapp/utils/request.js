@@ -4,8 +4,12 @@
  */
 
 // 配置基础 URL（可以根据环境变量配置）
-// 在 uni-app 中，可以通过 process.env 或在 manifest.json 中配置
-const BASE_URL = process.env.VUE_APP_BASE_API || "http://localhost:8080/api";
+// 在 uni-app 中，可以通过 manifest.json 中配置不同环境的域名
+// 检查是否存在 process.env（在微信小程序等环境中不存在）
+const BASE_URL =
+  typeof process !== "undefined" && process.env && process.env.VUE_APP_BASE_API
+    ? process.env.VUE_APP_BASE_API
+    : "http://localhost:8900";
 
 /**
  * 请求封装函数
@@ -16,6 +20,25 @@ const BASE_URL = process.env.VUE_APP_BASE_API || "http://localhost:8080/api";
  * @param {Object} options.header 自定义请求头
  * @returns {Promise}
  */
+/**
+ * 过滤掉对象中的 null 和 undefined 值
+ * 用于 GET 请求参数，避免将 null 序列化为字符串 "null"
+ * @param {Object} params 原始参数对象
+ * @returns {Object} 过滤后的参数对象
+ */
+function filterNullParams(params) {
+  if (!params || typeof params !== "object") {
+    return {};
+  }
+  const filtered = {};
+  Object.keys(params).forEach((key) => {
+    if (params[key] !== null && params[key] !== undefined) {
+      filtered[key] = params[key];
+    }
+  });
+  return filtered;
+}
+
 function request(options = {}) {
   return new Promise((resolve, reject) => {
     const { url, method = "GET", data = {}, header = {} } = options;
@@ -34,12 +57,15 @@ function request(options = {}) {
       requestHeader["Authorization"] = token;
     }
 
-    // uni.request 的 GET 请求参数通过 data 传递，会自动转换为 query string
-    // POST/PUT 等请求也通过 data 传递 body 数据
+    // 对于 GET 请求，过滤掉 null 和 undefined，避免被序列化为字符串 "null"
+    // POST/PUT/DELETE 等请求保持原样（body 中可以包含 null）
+    const requestData =
+      method.toUpperCase() === "GET" ? filterNullParams(data) : data;
+
     uni.request({
       url: BASE_URL + url,
       method: method.toUpperCase(),
-      data: method.toUpperCase() === "GET" ? data : data,
+      data: requestData,
       header: requestHeader,
       timeout: 10000, // 增加超时时间到 10 秒
       success: (res) => {
@@ -110,7 +136,7 @@ export function get(url, params = {}, options = {}) {
   return request({
     url,
     method: "GET",
-    data: params,
+    data: filterNullParams(params),
     ...options,
   });
 }

@@ -7,76 +7,79 @@
         "enablePullDownRefresh": true
       }
     },
-    {
-      "path": "pages/article/detail",
-      "style": {
-        "navigationBarTitleText": "文章详情",
-        "enablePullDownRefresh": false
-      }
-    },
-    {
-      "path": "pages/category/index",
-      "style": {
-        "navigationBarTitleText": "分类",
-        "enablePullDownRefresh": true
-      }
-    },
-    {
-      "path": "pages/tag/index",
-      "style": {
-        "navigationBarTitleText": "标签",
-        "enablePullDownRefresh": true
-      }
-    },
+    // {
+    //   "path": "pages/article/detail",
+    //   "style": {
+    //     "navigationBarTitleText": "文章详情",
+    //     "enablePullDownRefresh": false
+    //   }
+    // },
+    // {
+    //   "path": "pages/category/index",
+    //   "style": {
+    //     "navigationBarTitleText": "分类",
+    //     "enablePullDownRefresh": true
+    //   }
+    // },
+    // {
+    //   "path": "pages/tag/index",
+    //   "style": {
+    //     "navigationBarTitleText": "标签",
+    //     "enablePullDownRefresh": true
+    //   }
+    // },
     {
       "path": "pages/search/index",
       "style": {
         "navigationBarTitleText": "搜索",
-        "enablePullDownRefresh": false
+        "enablePullDownRefresh": true,
+        "pullDownRefresh": {
+          "color": "#999999"
+        }
       }
     },
-    {
-      "path": "pages/files/index",
-      "style": {
-        "navigationBarTitleText": "学校文件",
-        "enablePullDownRefresh": true
-      }
-    },
-    {
-      "path": "pages/feedback/index",
-      "style": {
-        "navigationBarTitleText": "反馈",
-        "enablePullDownRefresh": false
-      }
-    },
-    {
-      "path": "pages/notice/list",
-      "style": {
-        "navigationBarTitleText": "通知公告",
-        "enablePullDownRefresh": true
-      }
-    },
-    {
-      "path": "pages/notice/detail",
-      "style": {
-        "navigationBarTitleText": "通知详情",
-        "enablePullDownRefresh": false
-      }
-    },
+    // {
+    //   "path": "pages/files/index",
+    //   "style": {
+    //     "navigationBarTitleText": "学校文件",
+    //     "enablePullDownRefresh": true
+    //   }
+    // },
+    // {
+    //   "path": "pages/feedback/index",
+    //   "style": {
+    //     "navigationBarTitleText": "反馈",
+    //     "enablePullDownRefresh": false
+    //   }
+    // },
+    // {
+    //   "path": "pages/notice/list",
+    //   "style": {
+    //     "navigationBarTitleText": "通知公告",
+    //     "enablePullDownRefresh": true
+    //   }
+    // },
+    // {
+    //   "path": "pages/notice/detail",
+    //   "style": {
+    //     "navigationBarTitleText": "通知详情",
+    //     "enablePullDownRefresh": false
+    //   }
+    // },
     {
       "path": "pages/profile/index",
       "style": {
         "navigationBarTitleText": "个人中心",
         "enablePullDownRefresh": false
       }
-    },
-    {
-      "path": "pages/activity/index",
-      "style": {
-        "navigationBarTitleText": "活动",
-        "enablePullDownRefresh": true
-      }
     }
+    // {
+    //   "path": "pages/activity/index",
+    //   "style": {
+    //     "navigationBarTitleText": "活动",
+    //     "enablePullDownRefresh": true
+    //   }
+    // }
   ],
   "globalStyle": {
     "navigationBarTextStyle": "black",
@@ -93,26 +96,26 @@
     "list": [
       {
         "pagePath": "pages/index/index",
-        "iconPath": "static/tab-home.png",
-        "selectedIconPath": "static/tab-home-active.png",
+        "iconPath": "static/img/index.png",
+        "selectedIconPath": "static/img/index-selected.png",
         "text": "首页"
       },
-      {
-        "pagePath": "pages/notice/list",
-        "iconPath": "static/tab-notice.png",
-        "selectedIconPath": "static/tab-notice-active.png",
-        "text": "通知"
-      },
-      {
-        "pagePath": "pages/files/index",
-        "iconPath": "static/tab-file.png",
-        "selectedIconPath": "static/tab-file-active.png",
-        "text": "文件"
-      },
+      // {
+      //   "pagePath": "pages/notice/list",
+      //   "iconPath": "static/tab-notice.png",
+      //   "selectedIconPath": "static/tab-notice-active.png",
+      //   "text": "通知"
+      // },
+      // {
+      //   "pagePath": "pages/files/index",
+      //   "iconPath": "static/tab-file.png",
+      //   "selectedIconPath": "static/tab-file-active.png",
+      //   "text": "文件"
+      // },
       {
         "pagePath": "pages/profile/index",
-        "iconPath": "static/tab-profile.png",
-        "selectedIconPath": "static/tab-profile-active.png",
+        "iconPath": "static/img/center.png",
+        "selectedIconPath": "static/img/center-selected.png",
         "text": "我的"
       }
     ]
