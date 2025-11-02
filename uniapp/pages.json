@@ -7,13 +7,13 @@
         "enablePullDownRefresh": true
       }
     },
-    // {
-    //   "path": "pages/article/detail",
-    //   "style": {
-    //     "navigationBarTitleText": "文章详情",
-    //     "enablePullDownRefresh": false
-    //   }
-    // },
+    {
+      "path": "pages/article/detail",
+      "style": {
+        "navigationBarTitleText": "文章详情",
+        "enablePullDownRefresh": false
+      }
+    },
     // {
     //   "path": "pages/category/index",
     //   "style": {

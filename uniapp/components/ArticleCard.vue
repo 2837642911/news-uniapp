@@ -83,14 +83,9 @@ const props = defineProps({
 
 // 跳转到文章详情
 const goToDetail = () => {
-  // 详情页暂时跳转，后续实现
-  uni.showToast({
-    title: "详情页开发中",
-    icon: "none",
+  uni.navigateTo({
+    url: `/pages/article/detail?id=${props.article.id}`,
   });
-  // uni.navigateTo({
-  //   url: `/pages/article/detail?id=${props.article.id}`,
-  // });
 };
 
 // 处理标签点击
