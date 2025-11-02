@@ -12,7 +12,13 @@
 
     <!-- 分类导航 -->
     <view class="category-section">
-      <scroll-view class="category-nav" scroll-x="true" :show-scrollbar="false">
+      <scroll-view
+        class="category-nav"
+        scroll-x="true"
+        :show-scrollbar="true"
+        :scroll-with-animation="true"
+        :enable-back-to-top="true"
+      >
         <view
           class="nav-item"
           :class="{ active: isActive(null, 'all') }"
@@ -239,20 +245,20 @@ onMounted(() => {
 
 .category-nav {
   white-space: nowrap;
-  height: 120rpx;
+  height: 80rpx;
 }
 
 .nav-item {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0 40rpx;
-  height: 120rpx;
+  padding: 0 24rpx;
+  height: 80rpx;
   font-size: 32rpx;
   font-weight: 500;
   color: #666;
   position: relative;
-  margin-right: 16rpx;
+  margin-right: 8rpx;
 
   &.active {
     color: #1890ff;

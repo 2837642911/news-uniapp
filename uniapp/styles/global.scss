@@ -6,12 +6,15 @@ page {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  font-family: -apple-system, Segoe UI, Helvetica, Arial, sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji";
+  font-family: var(--font-family-base);
   font-size: var(--font-size-base);
   line-height: 1.6;
   color: var(--text-primary);
   background-color: var(--bg-secondary);
+  /* 字体渲染优化 - B站风格 */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 view,
@@ -21,6 +24,20 @@ input,
 textarea,
 image {
   box-sizing: border-box;
+}
+
+// 确保所有文本元素使用全局字体
+text,
+button,
+input,
+textarea,
+view,
+navigator,
+picker,
+swiper-item {
+  font-family: var(--font-family-base);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 // 链接样式

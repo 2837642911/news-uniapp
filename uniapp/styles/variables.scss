@@ -45,6 +45,11 @@ page {
   --font-weight-medium: 500;
   --font-weight-bold: 600;
 
+  /* 字体族 - B站风格字体栈 */
+  --font-family-base: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI",
+    "Microsoft YaHei", "Noto Sans CJK SC", -apple-system, "Helvetica Neue",
+    Helvetica, Arial, "Roboto", sans-serif;
+
   /* 间距 */
   --spacing-xs: 4px;
   --spacing-sm: 8px;
@@ -92,6 +97,11 @@ $font-weight-light: 300;
 $font-weight-normal: 400;
 $font-weight-medium: 500;
 $font-weight-bold: 600;
+
+// 字体族 - B站风格字体栈
+$font-family-base: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI",
+  "Microsoft YaHei", "Noto Sans CJK SC", -apple-system, "Helvetica Neue",
+  Helvetica, Arial, "Roboto", sans-serif;
 
 $spacing-xs: 4px;
 $spacing-sm: 8px;

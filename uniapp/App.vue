@@ -23,6 +23,26 @@ onHide(() => {
 </script>
 
 <style lang="scss">
-/* 每个页面公共css */
-/* uni-app 会自动导入 uni.scss */
+// 字体变量定义
+page {
+  /* 字体族 - B站风格字体栈 */
+  --font-family-base: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI",
+    "Microsoft YaHei", "Noto Sans CJK SC", -apple-system, "Helvetica Neue",
+    Helvetica, Arial, "Roboto", sans-serif;
+  /* 应用字体到 page 元素，子元素会继承 */
+  font-family: var(--font-family-base);
+}
+
+// 确保所有文本元素使用全局字体（兼容小程序）
+text,
+button,
+input,
+textarea,
+view,
+navigator,
+picker,
+swiper-item,
+label {
+  font-family: var(--font-family-base);
+}
 </style>
