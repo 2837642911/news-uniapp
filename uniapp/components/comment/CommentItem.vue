@@ -72,18 +72,25 @@
             </view>
           </view>
         </view>
+
+        <!-- 查看回复按钮（已注释，评论默认全部渲染） -->
+        <!-- <view
+          class="view-replies-btn"
+          v-if="!isReply && hasReplies"
+          @click="toggleReplies"
+        >
+          <text class="view-replies-text">
+            {{ showReplies ? "收起回复" : `查看回复 (${replyCount})` }}
+          </text>
+          <text class="view-replies-icon" :class="{ expanded: showReplies }">
+            ▼
+          </text>
+        </view> -->
       </view>
     </view>
 
-    <!-- 子评论列表：递归渲染 -->
-    <view
-      class="comment-replies"
-      v-if="
-        comment.children &&
-        Array.isArray(comment.children) &&
-        comment.children.length
-      "
-    >
+    <!-- 子评论列表：递归渲染（默认全部渲染） -->
+    <view v-if="hasReplies" class="comment-replies">
       <CommentItem
         v-for="childComment in comment.children"
         :key="childComment.id"
@@ -94,14 +101,13 @@
           (replyId, content, replyNickname, replyUserId) =>
             handleChildReply(replyId, content, replyNickname, replyUserId)
         "
-        @loginRequired="$emit('loginRequired')"
       />
     </view>
   </view>
 </template>
 
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed, watch, onMounted } from "vue";
 
 const props = defineProps({
   comment: {
@@ -137,12 +143,63 @@ const emit = defineEmits(["reply", "loginRequired"]);
 const showReplyForm = ref(false);
 const submittingReply = ref(false);
 const replyForm = ref({ content: "" });
+// const showReplies = ref(false); // 控制子评论的展开/收起（已注释，评论默认全部渲染）
 
 // 登录状态
 const isLoggedIn = computed(() => {
   const token = uni.getStorageSync("news_token");
   return !!token;
 });
+
+// 计算是否有子评论
+const hasReplies = computed(() => {
+  const hasChildren =
+    props.comment.children &&
+    Array.isArray(props.comment.children) &&
+    props.comment.children.length > 0;
+  return hasChildren;
+});
+
+// 计算子评论数量（已注释，不再使用）
+// const replyCount = computed(() => {
+//   if (!props.comment.children || !Array.isArray(props.comment.children)) {
+//     return 0;
+//   }
+//   return props.comment.children.length;
+// });
+
+// 组件挂载时调试信息（开发阶段使用）
+onMounted(() => {
+  if (props.comment.children && props.comment.children.length > 0) {
+    console.log(
+      `CommentItem [${props.comment.id}] - 子评论数量:`,
+      props.comment.children.length
+    );
+  }
+});
+
+// 切换子评论的展开/收起（已注释，评论默认全部渲染）
+// const toggleReplies = () => {
+//   showReplies.value = !showReplies.value;
+//   console.log(
+//     `切换展开状态: ${showReplies.value}, 子评论数: ${replyCount.value}`
+//   );
+// };
+
+// 监听子评论变化：如果有新的子评论添加，自动展开显示（已注释，评论默认全部渲染）
+// watch(
+//   () => props.comment.children?.length || 0,
+//   (newLength, oldLength) => {
+//     // 当子评论数量增加时（新回复被添加），自动展开
+//     // 只在数量确实增加时才展开（排除初始渲染的情况）
+//     if (oldLength !== undefined && newLength > oldLength) {
+//       if (!showReplies.value && hasReplies.value) {
+//         showReplies.value = true;
+//       }
+//     }
+//   },
+//   { immediate: false } // 不在初始时执行
+// );
 
 // 点击回复按钮
 const handleReplyClick = () => {
@@ -173,13 +230,16 @@ const submitReply = async () => {
 
   submittingReply.value = true;
   try {
-    // 与 news-web 保持一致：如果 parentId 为 null 或 0，则使用当前评论的 id 作为 parentId
+    // 评论层级处理逻辑：
+    // - 如果是主评论（parentId 为 null 或 0），则使用当前评论的 id 作为 parentId
+    // - 如果是子评论（parentId 不为 null 且不为 0），则使用子评论的 parentId（即祖父评论）作为 parentId
+    //   这样所有孙子级别的评论都会挂载在祖父上，实现扁平化的两级结构
     const parentId =
       props.comment.parentId === null || props.comment.parentId === 0
         ? props.comment.id
         : props.comment.parentId;
 
-    // 触发父组件的回复事件，传递 4 个独立参数（与 news-web 保持一致）
+    // 触发父组件的回复事件，传递 4 个独立参数（parentId, content, replyNickname, replyUserId）
     emit(
       "reply",
       parentId,
@@ -207,11 +267,21 @@ const handleChildReply = (replyId, content, replyNickname, replyUserId) => {
   emit("reply", replyId, content, replyNickname, replyUserId);
 };
 
-// 格式化时间
+// 格式化时间：只显示日期（YYYY-MM-DD）
 const formatTime = (time) => {
   if (!time) return "";
+  // 处理格式 "YYYY-MM-DD HH:mm:ss"，提取日期部分
+  if (typeof time === "string") {
+    // 如果包含空格，取空格前的部分（日期部分）
+    const datePart = time.split(" ")[0];
+    return datePart;
+  }
+  // 如果是 Date 对象或其他格式，转换为日期字符串
   const date = new Date(time);
-  return date.toLocaleString("zh-CN");
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 };
 </script>
 
@@ -422,6 +492,34 @@ const formatTime = (time) => {
             background-color: #d9d9d9;
             color: #999;
           }
+        }
+      }
+    }
+
+    // 查看回复按钮样式
+    .view-replies-btn {
+      display: flex;
+      align-items: center;
+      gap: 8rpx;
+      margin-top: 16rpx;
+      padding: 12rpx 20rpx;
+      background-color: #f7f9fc;
+      border-radius: 8rpx;
+      cursor: pointer;
+
+      .view-replies-text {
+        font-size: 26rpx;
+        color: #1677ff;
+      }
+
+      .view-replies-icon {
+        font-size: 20rpx;
+        color: #1677ff;
+        transition: transform 0.3s;
+        transform: rotate(0deg);
+
+        &.expanded {
+          transform: rotate(180deg);
         }
       }
     }

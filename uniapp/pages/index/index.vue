@@ -66,6 +66,9 @@
         <text>加载中...</text>
       </view>
     </view>
+
+    <!-- TabBar -->
+    <TabBar />
   </view>
 </template>
 
@@ -73,6 +76,7 @@
 import { ref, computed, onMounted } from "vue";
 import { onPullDownRefresh, onReachBottom } from "@dcloudio/uni-app";
 import ArticleCard from "@/components/ArticleCard.vue";
+import TabBar from "@/components/TabBar.vue";
 import { getCategoryAllApi, getArticleListApi } from "@/api/article/index.js";
 
 // 文章列表相关

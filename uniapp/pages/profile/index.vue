@@ -223,12 +223,16 @@
         </view>
       </view>
     </view>
+
+    <!-- TabBar -->
+    <TabBar />
   </view>
 </template>
 
 <script setup>
 import { ref, computed, onMounted, watch } from "vue";
 import { useNewsStore } from "@/stores/index.js";
+import TabBar from "@/components/TabBar.vue";
 import { updateProfileApi, updatePwdApi } from "@/api/user/index.js";
 
 const newsStore = useNewsStore();

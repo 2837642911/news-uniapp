@@ -217,6 +217,7 @@
                 v-for="comment in comments"
                 :key="comment.id"
                 :comment="comment"
+                :article-id="articleId"
                 :model-value="comment"
                 @update:model-value="updateComment(comment.id, $event)"
                 @loginRequired="openLoginDialog"
@@ -261,7 +262,7 @@ import {
   favoriteArticleApi,
 } from "@/api/article/index.js";
 import { getCommentsApi, addCommentApi } from "@/api/comment/index.js";
-import ArticleCard from "../../components/ArticleCard.vue";
+import ArticleCard from "../../components/article/ArticleCard.vue";
 import CommentItem from "@/components/CommentItem.vue";
 
 // 状态管理
@@ -570,11 +571,21 @@ const shareArticle = () => {
   // #endif
 };
 
-// 格式化时间
+// 格式化时间：只显示日期（YYYY-MM-DD）
 const formatTime = (time) => {
   if (!time) return "";
+  // 处理格式 "YYYY-MM-DD HH:mm:ss"，提取日期部分
+  if (typeof time === "string") {
+    // 如果包含空格，取空格前的部分（日期部分）
+    const datePart = time.split(" ")[0];
+    return datePart;
+  }
+  // 如果是 Date 对象或其他格式，转换为日期字符串
   const date = new Date(time);
-  return date.toLocaleString("zh-CN");
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 };
 
 // 更新评论数据
@@ -595,10 +606,27 @@ const getComments = async (isLoadMore = false) => {
       pageSize: pageSize.value,
     });
 
-    const newComments = (commentList.data.records || []).map((comment) => ({
-      ...comment,
-      articleId: parseInt(articleId.value),
-    }));
+    // 处理评论数据，确保每个评论及其子评论都有 articleId
+    const newComments = (commentList.data.records || []).map((comment) => {
+      // 确保主评论有 articleId
+      const processedComment = {
+        ...comment,
+        articleId: parseInt(articleId.value),
+      };
+
+      // 递归处理子评论，确保每个子评论也有 articleId
+      if (
+        processedComment.children &&
+        Array.isArray(processedComment.children)
+      ) {
+        processedComment.children = processedComment.children.map((child) => ({
+          ...child,
+          articleId: child.articleId || parseInt(articleId.value),
+        }));
+      }
+
+      return processedComment;
+    });
 
     comments.value = isLoadMore
       ? [...comments.value, ...newComments]

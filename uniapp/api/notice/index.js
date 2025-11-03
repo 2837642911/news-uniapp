@@ -7,7 +7,7 @@ export function getNoticeApi(params) {
     method: "GET",
     data: params || {
       pageNum: 1,
-      pageSize: 5,
+      pageSize: 10,
     },
   });
 }
