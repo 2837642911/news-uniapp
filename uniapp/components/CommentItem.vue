@@ -39,7 +39,7 @@
         <!-- 评论文本和回复按钮 -->
         <view class="comment-text-container">
           <view class="comment-text">
-            <text>{{ comment.content }}</text>
+            {{ comment.content }}
           </view>
           <view class="comment-actions" v-if="isLoggedIn && comment.articleId">
             <view class="reply-btn" @click="handleReplyClick">
@@ -218,22 +218,26 @@ const formatTime = (time) => {
 <style lang="scss" scoped>
 .comment-item {
   position: relative;
-  margin-bottom: 30rpx;
-  padding-bottom: 30rpx;
+  margin-bottom: 24rpx;
+  padding-bottom: 24rpx;
   border-bottom: 1px solid #f0f0f0;
 
   &:last-child {
     border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
   }
 
   // 子评论样式
   &.reply-comment {
-    margin-bottom: 20rpx;
-    padding-bottom: 20rpx;
+    margin-bottom: 16rpx;
+    padding-bottom: 16rpx;
     border-bottom: 1px dashed #e0e0e0;
 
     &:last-child {
       border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
     }
 
     .comment-avatar.small {
@@ -355,6 +359,9 @@ const formatTime = (time) => {
       line-height: 1.6;
       color: #333;
       word-wrap: break-word;
+      word-break: break-all;
+      overflow-wrap: break-word;
+      white-space: normal;
     }
 
     // 操作按钮区

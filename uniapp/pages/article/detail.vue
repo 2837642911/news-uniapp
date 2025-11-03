@@ -159,12 +159,12 @@
 
     <!-- 评论弹窗 -->
     <uv-popup
-      :show="showCommentsModal"
+      ref="commentsPopup"
       mode="bottom"
-      height="70%"
+      height="80%"
       border-radius="20"
       :safe-area-inset-bottom="true"
-      @close="showCommentsModal = false"
+      @change="onCommentsPopupChange"
     >
       <view class="comments-modal">
         <view class="comments-modal-header">
@@ -175,7 +175,7 @@
             name="close"
             size="40rpx"
             color="#595959"
-            @click="showCommentsModal = false"
+            @click="closeCommentsModal"
           ></uv-icon>
         </view>
 
@@ -209,33 +209,36 @@
           <scroll-view
             class="comments-list"
             scroll-y
+            :style="{ height: commentsScrollHeight }"
             @scrolltolower="loadMoreComments"
           >
-            <CommentItem
-              v-for="comment in comments"
-              :key="comment.id"
-              :comment="comment"
-              :model-value="comment"
-              @update:model-value="updateComment(comment.id, $event)"
-              @loginRequired="openLoginDialog"
-              @reply="handleReply"
-            />
+            <view class="comments-list-inner">
+              <CommentItem
+                v-for="comment in comments"
+                :key="comment.id"
+                :comment="comment"
+                :model-value="comment"
+                @update:model-value="updateComment(comment.id, $event)"
+                @loginRequired="openLoginDialog"
+                @reply="handleReply"
+              />
 
-            <!-- 评论加载状态 -->
-            <view class="comments-loading" v-if="loadingComments">
-              <uv-skeleton :row="3" :loading="true" animated></uv-skeleton>
-            </view>
+              <!-- 评论加载状态 -->
+              <view class="comments-loading" v-if="loadingComments">
+                <uv-skeleton :row="3" :loading="true" animated></uv-skeleton>
+              </view>
 
-            <!-- 没有更多评论提示 -->
-            <view
-              class="no-more-comments"
-              v-if="!hasMoreComments && comments.length > 0"
-            >
-              <uv-divider>
-                <template v-slot:content>
-                  <text class="divider-text">没有更多评论了</text>
-                </template>
-              </uv-divider>
+              <!-- 没有更多评论提示 -->
+              <view
+                class="no-more-comments"
+                v-if="!hasMoreComments && comments.length > 0"
+              >
+                <uv-divider>
+                  <template v-slot:content>
+                    <text class="divider-text">没有更多评论了</text>
+                  </template>
+                </uv-divider>
+              </view>
             </view>
           </scroll-view>
         </view>
@@ -277,7 +280,8 @@ const loadingComments = ref(false);
 const hasMoreComments = ref(true);
 const commentForm = ref({ content: "" });
 const articleId = ref(null);
-const showCommentsModal = ref(false);
+const commentsPopup = ref(null);
+const commentsScrollHeight = ref("400px"); // 评论列表滚动区域高度
 
 // 获取标签类型
 const getTagType = (index) => {
@@ -327,10 +331,65 @@ const openLoginDialog = () => {
 
 // 打开评论弹窗
 const scrollToComments = () => {
-  showCommentsModal.value = true;
-  // 如果还没有加载评论，则加载
-  if (comments.value.length === 0) {
+  if (commentsPopup.value) {
+    commentsPopup.value.open("bottom");
+    // 如果还没有加载评论，则加载
+    if (comments.value.length === 0) {
+      getComments();
+    }
+  }
+};
+
+// 关闭评论弹窗
+const closeCommentsModal = () => {
+  if (commentsPopup.value) {
+    commentsPopup.value.close();
+  }
+};
+
+// 弹窗状态改变
+const onCommentsPopupChange = (e) => {
+  console.log("弹窗状态改变：", e);
+  // 弹窗打开时，如果还没有加载评论，则加载
+  if (e && comments.value.length === 0) {
     getComments();
+  }
+  // 弹窗打开时，计算滚动区域高度
+  if (e) {
+    // 延迟一下，确保弹窗已经渲染
+    setTimeout(() => {
+      // 先获取系统信息，确定弹窗总高度（屏幕80%）
+      uni.getSystemInfo({
+        success: (res) => {
+          // 弹窗高度为屏幕的80%
+          const modalHeight = res.windowHeight * 0.9;
+
+          // 使用 createSelectorQuery 获取实际元素高度
+          const query = uni.createSelectorQuery();
+          query.select(".comments-modal-header").boundingClientRect();
+          query.select(".comment-form").boundingClientRect();
+          query.exec((results) => {
+            // results[0] 是头部，results[1] 是表单
+            const headerHeight =
+              results[0] && results[0].height ? results[0].height : 100;
+            const formHeight =
+              results[1] && results[1].height ? results[1].height : 220;
+
+            // 计算滚动区域高度（弹窗总高度 - 头部 - 表单）
+            const scrollHeight = modalHeight - headerHeight - formHeight;
+            commentsScrollHeight.value = `${Math.max(scrollHeight, 200)}px`;
+
+            console.log("弹窗高度计算:", {
+              屏幕高度: res.windowHeight,
+              弹窗高度: modalHeight,
+              头部高度: headerHeight,
+              表单高度: formHeight,
+              滚动区域高度: commentsScrollHeight.value,
+            });
+          });
+        },
+      });
+    }, 300); // 延迟确保渲染完成
   }
 };
 
@@ -847,8 +906,9 @@ watch(
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 32rpx 48rpx;
+      padding: 24rpx 32rpx;
       border-bottom: 2rpx solid var(--border-light);
+      flex-shrink: 0;
 
       .comments-modal-title {
         font-size: 40rpx;
@@ -864,16 +924,21 @@ watch(
       overflow: hidden;
 
       .comment-form {
-        padding: 32rpx 48rpx;
+        padding: 24rpx 32rpx;
         border-bottom: 2rpx solid var(--border-light);
         flex-shrink: 0;
       }
 
       .comments-list {
-        flex: 1;
-        overflow-y: auto;
-        padding: 0 48rpx;
-        padding-top: 32rpx;
+        width: 100%;
+        // 高度通过 :style 动态设置，不在这里设置
+        box-sizing: border-box;
+      }
+
+      .comments-list-inner {
+        padding: 24rpx 32rpx;
+        padding-bottom: 32rpx;
+        // 内部容器设置 padding，不影响 scroll-view 的高度计算
       }
 
       .comments-loading {
