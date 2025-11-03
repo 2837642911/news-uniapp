@@ -34,10 +34,10 @@
 | `svg-sprite-loader`             | Webpack/Vite 插件           | 使用 uni-app 的图标方案                  |
 | `path-browserify`               | Node.js polyfill            | 使用 uni-app 的路径处理                  |
 | `screenfull`                    | 浏览器全屏 API              | 移除（小程序不支持全屏）                 |
-| `element-plus`                  | 桌面端 UI 框架              | 使用 `uView2`（推荐）或 `uni-ui`         |
-| `@element-plus/icons-vue`       | Element Plus 图标           | 使用 `u-icon`（uView2）或 `uni-icons`    |
-| `@mdi/font`                     | Material Design 图标        | 使用 `u-icon`（uView2）或 `uni-icons`    |
-| `@fortawesome/fontawesome-free` | FontAwesome 图标            | 使用 `u-icon`（uView2）或 `uni-icons`    |
+| `element-plus`                  | 桌面端 UI 框架              | 使用 `u-view`                            |
+| `@element-plus/icons-vue`       | Element Plus 图标           | 使用 `u-view` 的图标组件                 |
+| `@mdi/font`                     | Material Design 图标        | 使用 `u-view` 的图标组件                 |
+| `@fortawesome/fontawesome-free` | FontAwesome 图标            | 使用 `u-view` 的图标组件                 |
 | `vue-router`                    | Web 端路由                  | 使用 uni-app 页面路由                    |
 | `normalize.css`                 | CSS 重置                    | 移除，使用 uni-app 默认样式              |
 | `nprogress`                     | 页面加载进度条              | 移除，使用 uni-app 导航栏进度            |
@@ -76,7 +76,7 @@
 | `@dcloudio/uni-app-plus`  | App 端支持             | 已包含                                    |
 | `@dcloudio/uni-h5`        | H5 端支持              | 已包含                                    |
 | `@dcloudio/uni-mp-weixin` | 微信小程序支持         | 已包含                                    |
-| `uview-plus`              | uView2 UI 框架（推荐） | `npm install uview-plus`                  |
+| `u-view`                  | u-view UI 框架（必需） | `npm install u-view`                      |
 | `echarts-for-uniapp`      | uni-app 适配的 ECharts | `npm install echarts-for-uniapp echarts`  |
 | `marked`                  | Markdown 解析库        | `npm install marked`                      |
 | `shiki`                   | 代码高亮库（可选）     | `npm install shiki`（或使用后端高亮服务） |
@@ -111,7 +111,7 @@
 
 | 原路径                            | 新路径                     | 主要修改                                 |
 | --------------------------------- | -------------------------- | ---------------------------------------- |
-| `views/Home.vue`                  | `pages/home/index.vue`     | 移除 Element Plus 组件，使用 uView2 组件 |
+| `views/Home.vue`                  | `pages/home/index.vue`     | 移除 Element Plus 组件，使用 u-view 组件 |
 | `views/article/ArticleDetail.vue` | `pages/article/detail.vue` | 调整路由参数接收方式                     |
 | `views/Category.vue`              | `pages/category/index.vue` | 同上                                     |
 | `views/tag/index.vue`             | `pages/tag/index.vue`      | 同上                                     |
@@ -137,9 +137,9 @@
 | 原路径                               | 新路径                                | 主要修改                            |
 | ------------------------------------ | ------------------------------------- | ----------------------------------- |
 | `components/SvgIcon/index.vue`       | `components/svg-icon/index.vue`       | 使用 uni-app 图标方案               |
-| `components/Layout/Header.vue`       | `components/layout/header.vue`        | 移除 Element Plus，使用 uView2 组件 |
+| `components/Layout/Header.vue`       | `components/layout/header.vue`        | 移除 Element Plus，使用 u-view 组件 |
 | `components/Layout/Sidebar.vue`      | `components/layout/sidebar.vue`       | 同上，或改为底部导航栏              |
-| `components/Article/ArticleCard.vue` | `components/article/article-card.vue` | 移除 Element Plus，使用 uView2 组件 |
+| `components/Article/ArticleCard.vue` | `components/article/article-card.vue` | 移除 Element Plus，使用 u-view 组件 |
 | `components/Article/CommentItem.vue` | `components/article/comment-item.vue` | 同上                                |
 | `components/AIChat/index.vue`        | `components/ai-chat/index.vue`        | 测试兼容性                          |
 | `components/FileIcon/index.vue`      | `components/file-icon/index.vue`      | 同上                                |
@@ -331,12 +331,12 @@ request({ url: "/article/create", method: "POST", data: { title: "标题" } });
 
 ## 组件替换规则
 
-### uView2 安装和配置
+### u-view 安装和配置
 
-**安装 uView2：**
+**安装 u-view：**
 
 ```bash
-npm install uview-plus
+npm install u-view
 ```
 
 **在 main.js 中引入和配置：**
@@ -344,11 +344,11 @@ npm install uview-plus
 ```javascript
 import { createSSRApp } from "vue";
 import App from "./App.vue";
-import uviewPlus from "uview-plus";
+import uView from "u-view";
 
 export function createApp() {
   const app = createSSRApp(App);
-  app.use(uviewPlus);
+  app.use(uView);
   return {
     app,
   };
@@ -358,14 +358,14 @@ export function createApp() {
 **在 uni.scss 中引入样式：**
 
 ```scss
-@import "uview-plus/theme.scss";
+@import "u-view/theme.scss";
 ```
 
 **在 App.vue 中引入基础样式：**
 
 ```vue
 <style lang="scss">
-@import "uview-plus/index.scss";
+@import "u-view/index.scss";
 </style>
 ```
 
@@ -374,34 +374,41 @@ export function createApp() {
 ```json
 {
   "easycom": {
-    "^u-(.*)": "uview-plus/components/u-$1/u-$1.vue"
+    "autoscan": true,
+    "custom": {
+      "^u-(.*)": "u-view/components/u-$1/u-$1.vue"
+    }
   }
 }
 ```
 
-更多配置请参考 [uView2 官方文档](https://uviewui.com/components/install.html)
+**重要提示：**
+
+- u-view 的组件统一使用 `u-` 前缀（如 `<u-button>`, `<u-input>` 等）
+- 所有组件名称必须使用小写字母和连字符（kebab-case）
+- 更多配置请参考 u-view 官方文档
 
 ### Element Plus 组件替换对照表
 
-| Element Plus 组件   | uni-app 替代方案                          | 说明                                                |
-| ------------------- | ----------------------------------------- | --------------------------------------------------- |
-| `<el-button>`       | `<u-button>` 或 `<button>`                | 使用 uView2 的 `u-button` 组件（推荐）或原生 button |
-| `<el-input>`        | `<u-input>` 或 `<input>`                  | 使用 uView2 的 `u-input` 组件（推荐）或原生 input   |
-| `<el-form>`         | `<u-form>` 或 `<form>`                    | 使用 uView2 的 `u-form` 组件（推荐）或原生 form     |
-| `<el-table>`        | `<u-table>` 或自定义列表                  | 使用 uView2 的 `u-table` 组件（推荐）或自定义实现   |
-| `<el-pagination>`   | `<u-pagination>`                          | 使用 uView2 的 `u-pagination` 组件                  |
-| `<el-dialog>`       | `<u-popup>`                               | 使用 uView2 的 `u-popup` 组件                       |
-| `<el-message>`      | `uni.showToast()` 或 `uToast.show()`      | 使用 uni-app API 或 uView2 的 Toast                 |
-| `<el-notification>` | `uni.showToast()` 或 `uToast.show()`      | 使用 uni-app API 或 uView2 的 Toast                 |
-| `<el-loading>`      | `uni.showLoading()` / `uni.hideLoading()` | 使用 uni-app API                                    |
-| `<el-menu>`         | `<u-navbar>` 或自定义导航                 | 使用 uView2 的 `u-navbar` 组件或自定义              |
-| `<el-icon>`         | `<u-icon>` 或 `<uni-icons>`               | 使用 uView2 的 `u-icon` 组件（推荐）或 uni-icons    |
-| `<el-upload>`       | `<u-upload>`                              | 使用 uView2 的 `u-upload` 组件                      |
-| `<el-image>`        | `<u-image>` 或 `<image>`                  | 使用 uView2 的 `u-image` 组件（推荐）或原生 image   |
-| `<el-link>`         | `<navigator>`                             | 使用原生 navigator 组件                             |
-| `<el-tag>`          | `<u-tag>`                                 | 使用 uView2 的 `u-tag` 组件                         |
-| `<el-card>`         | `<u-card>`                                | 使用 uView2 的 `u-card` 组件                        |
-| `<el-breadcrumb>`   | 自定义面包屑                              | 需要自定义实现                                      |
+| Element Plus 组件   | uni-app 替代方案                          | 说明                                      |
+| ------------------- | ----------------------------------------- | ----------------------------------------- |
+| `<el-button>`       | `<u-button>`                              | 使用 u-view 的 `u-button` 组件            |
+| `<el-input>`        | `<u-input>`                               | 使用 u-view 的 `u-input` 组件             |
+| `<el-form>`         | `<u-form>`                                | 使用 u-view 的 `u-form` 组件              |
+| `<el-table>`        | `<u-table>` 或自定义列表                  | 使用 u-view 的 `u-table` 组件或自定义实现 |
+| `<el-pagination>`   | `<u-pagination>`                          | 使用 u-view 的 `u-pagination` 组件        |
+| `<el-dialog>`       | `<u-popup>`                               | 使用 u-view 的 `u-popup` 组件             |
+| `<el-message>`      | `uni.showToast()` 或 `uToast.show()`      | 使用 uni-app API 或 u-view 的 Toast       |
+| `<el-notification>` | `uni.showToast()` 或 `uToast.show()`      | 使用 uni-app API 或 u-view 的 Toast       |
+| `<el-loading>`      | `uni.showLoading()` / `uni.hideLoading()` | 使用 uni-app API                          |
+| `<el-menu>`         | `<u-navbar>` 或自定义导航                 | 使用 u-view 的 `u-navbar` 组件或自定义    |
+| `<el-icon>`         | `<u-icon>`                                | 使用 u-view 的 `u-icon` 组件              |
+| `<el-upload>`       | `<u-upload>`                              | 使用 u-view 的 `u-upload` 组件            |
+| `<el-image>`        | `<u-image>`                               | 使用 u-view 的 `u-image` 组件             |
+| `<el-link>`         | `<navigator>`                             | 使用原生 navigator 组件                   |
+| `<el-tag>`          | `<u-tag>`                                 | 使用 u-view 的 `u-tag` 组件               |
+| `<el-card>`         | `<u-card>`                                | 使用 u-view 的 `u-card` 组件              |
+| `<el-breadcrumb>`   | 自定义面包屑                              | 需要自定义实现                            |
 
 ---
 
@@ -751,7 +758,7 @@ export default {
 </script>
 ```
 
-或使用 `u-charts`（uView2 组件，更简单，但功能相对较少）：
+或使用 `u-charts`（u-view 组件，更简单，但功能相对较少）：
 
 ```vue
 <u-charts type="column" :data="chartData" />
@@ -761,18 +768,14 @@ export default {
 
 **替换方案（小程序推荐）：**
 
-- 使用 `u-icon`（uView2 组件，推荐）
+- 使用 `u-icon`（u-view 组件，必需）
   ```vue
   <u-icon name="home" size="20" color="#333"></u-icon>
-  ```
-- 使用 `uni-icons` 组件
-  ```vue
-  <uni-icons type="home" size="20"></uni-icons>
   ```
 - 使用 iconfont 图标字体（需要转换为 base64 或使用图片）
 - 使用 SVG 转为图片或使用 `<image>` 组件
 
-**移除所有图标字体库**（@mdi/font, @fortawesome/fontawesome-free），小程序不支持字体文件加载
+**注意：移除所有图标字体库**（@mdi/font, @fortawesome/fontawesome-free），小程序不支持字体文件加载。统一使用 u-view 的 `u-icon` 组件。
 
 ### 6. 代码高亮功能
 
@@ -808,7 +811,7 @@ export default {
 - [ ] 移除 Element Plus 及相关依赖
 - [ ] 移除 vue-router
 - [ ] 移除不兼容的第三方库
-- [ ] 安装 uni-ui 或 uView2（推荐安装 uView2）
+- [ ] 安装 u-view（必需）
 
 ### 文件检查
 
@@ -882,9 +885,6 @@ export default {
 ## 参考资源
 
 - [uni-app 官方文档](https://uniapp.dcloud.net.cn/)
-- [uni-ui 组件库](https://uniapp.dcloud.net.cn/component/uniui/uni-ui.html)
-- [uView2 官方文档](https://uviewui.com/)
-- [uView2 组件库](https://uviewui.com/components/install.html)
 - [uni-app API 文档](https://uniapp.dcloud.net.cn/api/)
 
 ---

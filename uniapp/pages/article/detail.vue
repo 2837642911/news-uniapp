@@ -11,7 +11,11 @@
               <text class="article-title">{{ article.title }}</text>
               <view class="article-meta">
                 <view class="meta-item">
-                  <uv-icon name="user" size="24rpx" class="meta-icon"></uv-icon>
+                  <uv-icon
+                    name="account"
+                    size="24rpx"
+                    class="meta-icon"
+                  ></uv-icon>
                   <text class="meta-text">{{
                     article.nickname || "系统管理员"
                   }}</text>
@@ -32,33 +36,27 @@
                     >{{ article.quantity || 0 }} 次阅读</text
                   >
                 </view>
-                <view class="meta-item">
-                  <uv-icon name="chat" size="24rpx" class="meta-icon"></uv-icon>
-                  <text class="meta-text"
-                    >{{ article.comment || 0 }} 条评论</text
-                  >
-                </view>
+
                 <view class="meta-item" v-if="article.category">
                   <uv-icon
-                    name="folder-open"
+                    name="folder"
                     size="24rpx"
                     class="meta-icon"
                   ></uv-icon>
                   <text class="meta-text">{{ article.category.name }}</text>
                 </view>
-              </view>
-              <view
-                class="article-tags"
-                v-if="article.tags && article.tags.length"
-              >
-                <uv-tag
-                  v-for="tag in article.tags"
-                  :key="tag"
-                  type="info"
-                  size="small"
+                <view
+                  class="meta-item article-tags"
+                  v-if="article.tags && article.tags.length"
                 >
-                  {{ tag }}
-                </uv-tag>
+                  <uv-tags
+                    v-for="(tag, index) in article.tags"
+                    :key="tag"
+                    :text="tag"
+                    :type="getTagType(index)"
+                    size="mini"
+                  />
+                </view>
               </view>
             </view>
 
@@ -97,67 +95,131 @@
               />
             </view>
           </view>
+        </main>
 
-          <!-- 评论区域 -->
-          <view class="comments-section">
-            <view class="comments-header">
-              <text class="section-title"
-                >评论 ({{ article.comment || 0 }})</text
-              >
+        <!-- 底部操作栏 -->
+        <view class="bottom-action-bar" v-if="article">
+          <view class="action-item" @click="toggleLike">
+            <view
+              class="action-icon-wrapper"
+              :class="{ active: article.isLike }"
+            >
+              <uv-icon
+                name="thumb-up"
+                size="36rpx"
+                :color="article.isLike ? '#1890ff' : '#595959'"
+              ></uv-icon>
+            </view>
+            <text class="action-text" :class="{ active: article.isLike }">
+            </text>
+            <text
+              class="action-count"
+              :class="{ active: article.isLike }"
+              v-if="article.likes > 0"
+              >{{ article.likes }}</text
+            >
+          </view>
+          <view class="action-item" @click="toggleFavorite">
+            <view
+              class="action-icon-wrapper"
+              :class="{ active: article.isFavorite }"
+            >
+              <uv-icon
+                name="star"
+                size="36rpx"
+                :color="article.isFavorite ? '#1890ff' : '#595959'"
+              ></uv-icon>
+            </view>
+            <text class="action-text" :class="{ active: article.isFavorite }">
+            </text>
+            <text
+              class="action-count"
+              :class="{ active: article.isFavorite }"
+              v-if="article.favorite > 0"
+              >{{ article.favorite }}</text
+            >
+          </view>
+          <view class="action-item" @click="scrollToComments">
+            <view class="action-icon-wrapper">
+              <uv-icon name="chat" size="36rpx" color="#595959"></uv-icon>
             </view>
 
-            <!-- 发表评论 -->
-            <view class="comment-form">
-              <!-- 未登录状态：显示登录提示 -->
-              <view v-if="!store.canComment" class="login-prompt">
-                <view class="prompt-content">
-                  <uv-icon
-                    name="lock"
-                    size="60rpx"
-                    class="prompt-icon"
-                  ></uv-icon>
-                  <text class="prompt-text">请先登录后再发表评论</text>
-                  <uv-button type="primary" @click="openLoginDialog"
-                    >请先登录</uv-button
-                  >
-                </view>
-              </view>
-
-              <!-- 已登录状态：显示评论表单 -->
-              <uv-form v-else @submit="submitComment">
-                <uv-form-item>
-                  <uv-textarea
-                    v-model="commentForm.content"
-                    :rows="4"
-                    placeholder="写下你的评论..."
-                    maxlength="500"
-                    show-word-limit
-                  ></uv-textarea>
-                </uv-form-item>
-                <uv-form-item>
-                  <uv-button
-                    type="primary"
-                    @click="submitComment"
-                    :loading="submitting"
-                  >
-                    发表评论
-                  </uv-button>
-                </uv-form-item>
-              </uv-form>
+            <text class="action-count" v-if="article.comment > 0">{{
+              article.comment
+            }}</text>
+          </view>
+          <view class="action-item" @click="shareArticle">
+            <view class="action-icon-wrapper">
+              <uv-icon name="share" size="36rpx" color="#595959"></uv-icon>
             </view>
+          </view>
+        </view>
+      </view>
+    </view>
 
-            <!-- 评论列表 -->
-            <view class="comments-list">
-              <CommentItem
-                v-for="comment in comments"
-                :key="comment.id"
-                :comment="comment"
-                :model-value="comment"
-                @update:model-value="updateComment(comment.id, $event)"
-                @loginRequired="openLoginDialog"
-                @reply="handleReply"
-              />
-            </view>
+    <!-- 评论弹窗 -->
+    <uv-popup
+      :show="showCommentsModal"
+      mode="bottom"
+      height="70%"
+      border-radius="20"
+      :safe-area-inset-bottom="true"
+      @close="showCommentsModal = false"
+    >
+      <view class="comments-modal">
+        <view class="comments-modal-header">
+          <text class="comments-modal-title"
+            >评论 ({{ article?.comment || 0 }})</text
+          >
+          <uv-icon
+            name="close"
+            size="40rpx"
+            color="#595959"
+            @click="showCommentsModal = false"
+          ></uv-icon>
+        </view>
+
+        <view class="comments-modal-content">
+          <!-- 发表评论 -->
+          <view class="comment-form">
+            <!-- 已登录状态：显示评论表单 -->
+            <uv-form v-if="store.canComment" @submit="submitComment">
+              <uv-form-item>
+                <uv-textarea
+                  v-model="commentForm.content"
+                  :rows="4"
+                  placeholder="写下你的评论..."
+                  maxlength="500"
+                  show-word-limit
+                ></uv-textarea>
+              </uv-form-item>
+              <uv-form-item>
+                <uv-button
+                  type="primary"
+                  @click="submitComment"
+                  :loading="submitting"
+                >
+                  发表评论
+                </uv-button>
+              </uv-form-item>
+            </uv-form>
+          </view>
+
+          <!-- 评论列表 -->
+          <scroll-view
+            class="comments-list"
+            scroll-y
+            @scrolltolower="loadMoreComments"
+          >
+            <CommentItem
+              v-for="comment in comments"
+              :key="comment.id"
+              :comment="comment"
+              :model-value="comment"
+              @update:model-value="updateComment(comment.id, $event)"
+              @loginRequired="openLoginDialog"
+              @reply="handleReply"
+            />
 
             <!-- 评论加载状态 -->
             <view class="comments-loading" v-if="loadingComments">
@@ -175,55 +237,16 @@
                 </template>
               </uv-divider>
             </view>
-          </view>
-        </main>
-
-        <!-- 浮动操作栏 -->
-        <view class="floating-action-bar" :style="{ left: actionBarLeft }">
-          <uv-tooltip content="点赞" placement="right">
-            <view class="action-item" @click="toggleLike">
-              <uv-badge :value="article.likes || 0" :is-dot="false">
-                <view class="action-button">
-                  <uv-icon
-                    name="thumb-up"
-                    size="28rpx"
-                    :color="article.isLike ? '#1677ff' : ''"
-                  ></uv-icon>
-                </view>
-              </uv-badge>
-            </view>
-          </uv-tooltip>
-          <uv-tooltip content="收藏" placement="right">
-            <view class="action-item" @click="toggleFavorite">
-              <uv-badge :value="article.favorite || 0" :is-dot="false">
-                <view class="action-button">
-                  <uv-icon
-                    name="star"
-                    size="28rpx"
-                    :color="article.isFavorite ? '#1677ff' : ''"
-                  ></uv-icon>
-                </view>
-              </uv-badge>
-            </view>
-          </uv-tooltip>
-          <uv-tooltip content="评论" placement="right">
-            <view class="action-item" @click="scrollToComments">
-              <uv-badge :value="article.comment || 0" :is-dot="false">
-                <view class="action-button">
-                  <uv-icon name="chat" size="28rpx"></uv-icon>
-                </view>
-              </uv-badge>
-            </view>
-          </uv-tooltip>
+          </scroll-view>
         </view>
       </view>
-    </view>
+    </uv-popup>
   </view>
 </template>
 
 <script setup>
 import { ref, onMounted, onUnmounted, watch } from "vue";
-import { onLoad, onPageScroll } from "@dcloudio/uni-app";
+import { onLoad } from "@dcloudio/uni-app";
 import { useNewsStore } from "@/stores/index.js";
 
 // uv-ui 组件通过 easycom 自动导入，无需手动导入
@@ -253,8 +276,14 @@ const totalComments = ref(0);
 const loadingComments = ref(false);
 const hasMoreComments = ref(true);
 const commentForm = ref({ content: "" });
-const actionBarLeft = ref("20px");
 const articleId = ref(null);
+const showCommentsModal = ref(false);
+
+// 获取标签类型
+const getTagType = (index) => {
+  const types = ["success", "info", "warning", "danger"];
+  return types[index % 4];
+};
 
 // 获取文章摘要
 const getArticleSummary = () => {
@@ -296,20 +325,13 @@ const openLoginDialog = () => {
   });
 };
 
-// 滚动到评论区
+// 打开评论弹窗
 const scrollToComments = () => {
-  uni
-    .createSelectorQuery()
-    .select(".comments-section")
-    .boundingClientRect((rect) => {
-      if (rect) {
-        uni.pageScrollTo({
-          scrollTop: rect.top + uni.getSystemInfoSync().windowTop - 20,
-          duration: 300,
-        });
-      }
-    })
-    .exec();
+  showCommentsModal.value = true;
+  // 如果还没有加载评论，则加载
+  if (comments.value.length === 0) {
+    getComments();
+  }
 };
 
 // 提交评论
@@ -334,6 +356,8 @@ const submitComment = async () => {
     await getComments();
     commentForm.value.content = "";
     uni.showToast({ title: "评论发表成功", icon: "success" });
+    // 刷新文章详情以更新评论数
+    await getArticleDetail();
   } catch (error) {
     uni.showToast({ title: "评论发表失败", icon: "none" });
   } finally {
@@ -356,6 +380,8 @@ const handleReply = async (replyId, content, replyNickname, replyUserId) => {
 
     await getComments();
     uni.showToast({ title: "回复成功", icon: "success" });
+    // 刷新文章详情以更新评论数
+    await getArticleDetail();
   } catch (error) {
     uni.showToast({ title: "回复失败", icon: "none" });
   }
@@ -417,10 +443,72 @@ const toggleFavorite = async () => {
 
 // 分享文章
 const shareArticle = () => {
+  if (!article.value) return;
+
+  // 微信小程序分享
+  // #ifdef MP-WEIXIN
   uni.showShareMenu({
     withShareTicket: true,
     menus: ["shareAppMessage", "shareTimeline"],
   });
+  // #endif
+
+  // H5和其他平台分享
+  // #ifdef H5
+  if (navigator.share) {
+    navigator
+      .share({
+        title: article.value.title,
+        text: article.value.summary || article.value.aiDescribe || "",
+        url: window.location.href,
+      })
+      .then(() => {
+        uni.showToast({ title: "分享成功", icon: "success" });
+      })
+      .catch(() => {
+        // 用户取消分享或出错
+      });
+  } else {
+    // 复制链接
+    const url = window.location.href;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(url).then(() => {
+        uni.showToast({ title: "链接已复制到剪贴板", icon: "success" });
+      });
+    } else {
+      // 降级方案：提示用户手动复制
+      uni.showModal({
+        title: "分享文章",
+        content: `文章标题：${article.value.title}\n\n请复制链接：${url}`,
+        showCancel: false,
+      });
+    }
+  }
+  // #endif
+
+  // APP分享
+  // #ifdef APP-PLUS
+  plus.share.sendWithSystem(
+    {
+      type: "text",
+      content: `${article.value.title}\n${article.value.summary || ""}`,
+    },
+    () => {
+      uni.showToast({ title: "分享成功", icon: "success" });
+    },
+    () => {
+      // 取消分享
+    }
+  );
+  // #endif
+
+  // 其他平台默认提示
+  // #ifndef MP-WEIXIN || H5 || APP-PLUS
+  uni.showToast({
+    title: "分享功能开发中",
+    icon: "none",
+  });
+  // #endif
 };
 
 // 格式化时间
@@ -438,7 +526,7 @@ const updateComment = (commentId, updatedComment) => {
 
 // 获取评论数据
 const getComments = async (isLoadMore = false) => {
-  if (!store.canComment || !articleId.value) return;
+  if (!articleId.value) return;
 
   loadingComments.value = true;
   try {
@@ -472,43 +560,6 @@ const loadMoreComments = async () => {
   await getComments(true);
 };
 
-// 滚动监听
-const handleScroll = (e) => {
-  const { scrollTop } = e;
-  const { windowHeight } = uni.getSystemInfoSync();
-
-  uni
-    .createSelectorQuery()
-    .select(".comments-section")
-    .boundingClientRect((rect) => {
-      if (
-        rect &&
-        scrollTop + windowHeight >= rect.bottom - 200 &&
-        !loadingComments.value &&
-        hasMoreComments.value
-      ) {
-        loadMoreComments();
-      }
-    })
-    .exec();
-};
-
-// 更新操作栏位置
-const updateActionBarPosition = () => {
-  uni
-    .createSelectorQuery()
-    .select(".main-column")
-    .boundingClientRect((rect) => {
-      if (!rect) {
-        actionBarLeft.value = "40rpx";
-        return;
-      }
-      const leftPosition = Math.max(rect.left - 100, 40);
-      actionBarLeft.value = `${leftPosition}rpx`;
-    })
-    .exec();
-};
-
 // 页面加载
 onLoad((options) => {
   articleId.value = options.id;
@@ -517,12 +568,7 @@ onLoad((options) => {
 
 // 页面挂载
 onMounted(async () => {
-  if (store.canComment) await getComments();
-
-  // 监听滚动
-  onPageScroll(handleScroll);
-  // 初始化操作栏位置
-  setTimeout(updateActionBarPosition, 100);
+  // 不再自动加载评论，等用户点击评论按钮时再加载
 });
 
 // 页面卸载
@@ -530,13 +576,14 @@ onUnmounted(() => {
   // 移除监听（UniApp会自动清理，这里做兼容处理）
 });
 
-// 监听登录状态变化
+// 监听弹窗打开，自动加载评论
 watch(
-  () => store.canComment,
+  () => showCommentsModal.value,
   async (newValue) => {
-    if (newValue && articleId.value) await getComments();
-  },
-  { immediate: false }
+    if (newValue && comments.value.length === 0) {
+      await getComments();
+    }
+  }
 );
 </script>
 
@@ -559,7 +606,8 @@ watch(
     width: 95%;
     max-width: 1200rpx;
     margin: 0 auto;
-    padding: 32rpx 0;
+    padding: 24rpx 0;
+    padding-bottom: calc(24rpx + 120rpx + env(safe-area-inset-bottom));
   }
 
   .content-layout {
@@ -569,18 +617,18 @@ watch(
   .article-content {
     background-color: var(--bg-primary);
     border-radius: 24rpx;
-    padding: 64rpx;
-    margin-bottom: 64rpx;
+    padding: 48rpx;
+    margin-bottom: 32rpx;
     box-shadow: var(--shadow-sm);
 
     .article-header {
-      margin-bottom: 64rpx;
+      margin-bottom: 32rpx;
 
       .article-title {
         font-size: 48rpx;
         font-weight: var(--font-weight-bold);
         color: var(--text-primary);
-        margin: 0 0 48rpx 0;
+        margin: 0 0 32rpx 0;
         line-height: 1.4;
         display: block;
       }
@@ -588,8 +636,8 @@ watch(
       .article-meta {
         display: flex;
         flex-wrap: wrap;
-        gap: 48rpx;
-        margin-bottom: 32rpx;
+        gap: 32rpx;
+        margin-bottom: 24rpx;
         color: var(--text-secondary);
         font-size: 28rpx;
 
@@ -605,21 +653,28 @@ watch(
           .meta-text {
             color: var(--text-secondary);
           }
-        }
-      }
 
-      .article-tags {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 24rpx;
+          &.article-tags {
+            gap: 8rpx;
+            flex-wrap: wrap;
+
+            ::v-deep .uv-tag {
+              font-size: 18rpx !important;
+              padding: 2rpx 8rpx !important;
+              height: auto !important;
+              line-height: 1.2 !important;
+              transform: scale(0.75);
+            }
+          }
+        }
       }
     }
 
     .article-summary {
       background-color: var(--bg-secondary);
-      padding: 48rpx;
+      padding: 32rpx;
       border-radius: 16rpx;
-      margin-bottom: 64rpx;
+      margin-bottom: 32rpx;
       border-left: 8rpx solid var(--primary-color);
 
       text {
@@ -632,7 +687,7 @@ watch(
     }
 
     .article-body {
-      margin-bottom: 64rpx;
+      margin-bottom: 32rpx;
       line-height: 1.8;
       color: var(--text-primary);
       word-wrap: break-word;
@@ -646,7 +701,7 @@ watch(
       ::v-deep h5,
       ::v-deep h6 {
         color: var(--text-primary);
-        margin: 64rpx 0 32rpx 0;
+        margin: 48rpx 0 24rpx 0;
         font-weight: var(--font-weight-bold);
         word-wrap: break-word;
       }
@@ -676,7 +731,7 @@ watch(
       }
 
       ::v-deep p {
-        margin-bottom: 32rpx;
+        margin-bottom: 24rpx;
         word-wrap: break-word;
       }
 
@@ -684,14 +739,14 @@ watch(
         max-width: 100%;
         height: auto;
         border-radius: 16rpx;
-        margin: 32rpx 0;
+        margin: 24rpx 0;
         display: block;
       }
 
       ::v-deep blockquote {
         border-left: 8rpx solid var(--primary-color);
         padding-left: 32rpx;
-        margin: 32rpx 0;
+        margin: 24rpx 0;
         color: var(--text-secondary);
         font-style: italic;
         word-wrap: break-word;
@@ -708,10 +763,10 @@ watch(
 
       ::v-deep pre {
         background-color: var(--bg-tertiary);
-        padding: 32rpx;
+        padding: 24rpx;
         border-radius: 16rpx;
         overflow-x: auto;
-        margin: 32rpx 0;
+        margin: 24rpx 0;
         word-wrap: break-word;
 
         code {
@@ -723,7 +778,7 @@ watch(
       ::v-deep table {
         width: 100%;
         border-collapse: collapse;
-        margin: 32rpx 0;
+        margin: 24rpx 0;
         overflow-x: auto;
         display: block;
         white-space: nowrap;
@@ -742,12 +797,12 @@ watch(
 
       ::v-deep ul,
       ::v-deep ol {
-        margin: 32rpx 0;
+        margin: 24rpx 0;
         padding-left: 48rpx;
       }
 
       ::v-deep li {
-        margin-bottom: 16rpx;
+        margin-bottom: 12rpx;
       }
 
       ::v-deep a {
@@ -764,130 +819,145 @@ watch(
   .related-articles {
     background-color: var(--bg-primary);
     border-radius: 24rpx;
-    padding: 64rpx;
-    margin-bottom: 64rpx;
+    padding: 48rpx;
+    margin-bottom: 32rpx;
 
     .section-title {
       font-size: 40rpx;
       font-weight: var(--font-weight-bold);
       color: var(--text-primary);
-      margin: 0 0 48rpx 0;
+      margin: 0 0 32rpx 0;
       display: block;
     }
 
     .related-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(300rpx, 1fr));
-      gap: 48rpx;
+      gap: 32rpx;
     }
   }
 
-  .comments-section {
+  .comments-modal {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
     background-color: var(--bg-primary);
-    border-radius: 24rpx;
-    padding: 64rpx;
 
-    .comments-header {
+    .comments-modal-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 48rpx;
+      padding: 32rpx 48rpx;
+      border-bottom: 2rpx solid var(--border-light);
 
-      .section-title {
+      .comments-modal-title {
         font-size: 40rpx;
         font-weight: var(--font-weight-bold);
         color: var(--text-primary);
-        margin: 0;
       }
     }
 
-    .comment-form {
-      margin-bottom: 64rpx;
-      padding-bottom: 48rpx;
-      border-bottom: 2rpx solid var(--border-light);
+    .comments-modal-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
 
-      .login-prompt {
-        text-align: center;
-        padding: 64rpx;
-        background-color: var(--bg-secondary);
-        border-radius: 16rpx;
-        border: 2rpx dashed var(--border-light);
+      .comment-form {
+        padding: 32rpx 48rpx;
+        border-bottom: 2rpx solid var(--border-light);
+        flex-shrink: 0;
+      }
 
-        .prompt-content {
-          .prompt-icon {
-            font-size: 96rpx;
-            color: var(--text-tertiary);
-            margin-bottom: 0;
-            display: block;
-          }
+      .comments-list {
+        flex: 1;
+        overflow-y: auto;
+        padding: 0 48rpx;
+        padding-top: 32rpx;
+      }
 
-          .prompt-text {
-            color: var(--text-secondary);
-            margin: 32rpx 0;
-            font-size: 32rpx;
-            display: block;
-          }
+      .comments-loading {
+        padding: 32rpx;
+      }
+
+      .no-more-comments {
+        margin-top: 48rpx;
+        margin-bottom: 32rpx;
+
+        .divider-text {
+          color: var(--text-tertiary);
+          font-size: 28rpx;
         }
-      }
-    }
-
-    .comments-list {
-      .comment-item {
-        margin-bottom: 48rpx;
-
-        &:last-child {
-          margin-bottom: 0;
-        }
-      }
-    }
-
-    .comments-loading {
-      margin-top: 48rpx;
-      padding: 48rpx;
-    }
-
-    .no-more-comments {
-      margin-top: 64rpx;
-
-      .divider-text {
-        color: var(--text-tertiary);
-        font-size: 28rpx;
       }
     }
   }
 }
 
-.floating-action-bar {
+.bottom-action-bar {
   position: fixed;
-  top: 40%;
-  transform: translateY(-50%);
+  bottom: 0;
+  left: 0;
+  right: 0;
   display: flex;
-  flex-direction: column;
-  gap: 48rpx;
-  padding: 16rpx;
-  border-radius: 24rpx;
+  justify-content: space-around;
+  align-items: center;
+  padding: 20rpx 32rpx;
+  padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
+  background: var(--bg-primary);
+  border-top: 2rpx solid var(--border-light);
+  box-shadow: 0 -4rpx 12rpx rgba(0, 0, 0, 0.05);
   z-index: 100;
-  transition: left 0.3s ease;
 
   .action-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 12rpx;
+    flex: 1;
     cursor: pointer;
+    transition: all 0.3s ease;
 
-    .action-button {
-      width: 80rpx;
-      height: 80rpx;
+    .action-icon-wrapper {
       display: flex;
       align-items: center;
       justify-content: center;
+      width: 64rpx;
+      height: 64rpx;
       border-radius: 50%;
-      background: var(--bg-primary);
-      box-shadow: var(--shadow-sm);
+      background: var(--bg-secondary);
       transition: all 0.3s ease;
+
+      &.active {
+        background: rgba(24, 144, 255, 0.1);
+      }
+    }
+
+    .action-text {
+      font-size: 28rpx;
+      color: var(--text-secondary);
+      transition: color 0.3s ease;
+      white-space: nowrap;
+
+      &.active {
+        color: var(--primary-color);
+        font-weight: var(--font-weight-medium);
+      }
+    }
+
+    .action-count {
+      font-size: 28rpx;
+      color: var(--text-secondary);
+      font-weight: var(--font-weight-medium);
+
+      &.active {
+        color: var(--primary-color);
+      }
     }
 
     &:active {
-      .action-button {
-        background: rgba(var(--primary-color-rgb, 22, 119, 255), 0.1);
-        transform: translateY(-8rpx);
+      .action-icon-wrapper {
+        transform: scale(0.9);
       }
     }
   }
